@@ -1,0 +1,39 @@
+services:
+  estoque_app:
+    build: .
+    container_name: estoque_app
+    restart: always
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - estoque_db
+    env_file:
+      - .env
+    networks:
+      - estoque_network
+
+  estoque_db:
+    image: postgres:16
+    container_name: estoque_db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: '${DB_DATABASE}'
+      POSTGRES_USER: '${DB_USERNAME}'
+      POSTGRES_PASSWORD: '${DB_PASSWORD}'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - estoque_network
+
+volumes:
+  postgres_data:
+
+
+networks:
+  estoque_network:
+    driver: bridge
