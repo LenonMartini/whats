@@ -1,0 +1,37 @@
+services:
+  api:
+    build: .
+    container_name: api_app
+    restart: always
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - api_db
+    env_file:
+      - .env
+    networks:
+      - whats_network
+
+  api_db:
+    image: mysql:8.0
+    container_name: api_db
+    restart: always
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_PASSWORD: '${DB_PASSWORD}'
+      MYSQL_ROOT_PASSWORD: '${DB_ROOT_PASSWORD}'
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - whats_network
+
+volumes:
+  mysql_data:
+
+networks:
+  whats_network:
+    driver: bridge
